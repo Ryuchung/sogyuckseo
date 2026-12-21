@@ -161,7 +161,7 @@
     card.classList.remove("on");
     pouch.classList.remove("shake");void pouch.offsetWidth;pouch.classList.add("shake");
     setTimeout(function(){
-      var i;do{i=Math.floor(Math.random()*pool.length);}while(pool.length>1&&i===last);
+      var i=Math.floor(Math.random()*pool.length);
       last=i;img.src=pool[i];ph.hidden=true;
       void card.offsetWidth;card.classList.add("on");
       busy=false;
