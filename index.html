@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>html,body{margin:0}[hidden]{display:none!important}</style>
+<title>복주머니 운세</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap">
+<style>
+  /* 한지 바탕, 현판 제목, 위쪽에 운세 카드 자리, 아래에 복주머니. 누르면 흔들린 뒤 카드가 나온다. */
+  :root{
+    --bg:#eadfc6; --panel:#f6efdf; --field:#ece1c8; --fg:#2a211b; --muted:#6e5e4d; --line:#cdbd98;
+    --blue:#2c5d8a; --red:#a63f30; --green:#3b7a66; --gold:#b78f3c; --brown:#7a5232;
+    --font-body:"Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  }
+  html,body{height:100%}
+  body{
+    background-color:var(--bg);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .48 0 0 0 0 .36 0 0 0 0 .22 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+    color:var(--fg); font-family:var(--font-body); color-scheme:light;
+  }
+  .app{box-sizing:border-box;min-height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:12px;
+    padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .band{display:block;width:100%;height:35px;border-radius:2px}
+  .plaque{position:relative;margin:4px 5px 14px;padding:7px 20px;text-align:center;background:var(--panel);
+    border:3px solid var(--brown);border-radius:4px;box-shadow:inset 0 0 0 1px var(--gold),0 1px 0 rgba(122,82,50,.2)}
+  .plaque h1{margin:0;font-size:1.0625rem;font-weight:700;letter-spacing:.2em}
+  .rib{position:absolute;top:100%;width:18px;height:16px;z-index:1;
+    background:linear-gradient(90deg,#2c5d8a 0 20%,#f6efdf 20% 40%,#a63f30 40% 60%,#d9a93f 60% 80%,#2a211b 80% 100%);
+    border:1px solid rgba(42,33,27,.35);border-top:0}
+  .rib.l{left:20px}.rib.r{right:20px}
+
+  .stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;min-height:0}
+  .slot{width:100%;flex:1;min-height:250px;display:grid;place-items:center;
+    border:1.5px dashed var(--line);border-radius:8px;background:rgba(246,239,223,.45)}
+  .slot .ph{font-size:3.5rem;font-weight:900;color:var(--line);letter-spacing:0}
+  .note{display:none;padding:0;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .note.on{display:block;animation:rise .75s cubic-bezier(.2,.9,.3,1.1)}
+  @keyframes rise{0%{opacity:0;transform:translateY(130px) scale(.3) rotate(-8deg)}55%{opacity:1}100%{opacity:1;transform:none}}
+  .note:focus-visible{outline:3px solid var(--blue);outline-offset:6px}
+  .wob{display:block}
+  .note.on .wob{animation:bob 1.8s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:rotate(-3deg) translateY(0)}50%{transform:rotate(3deg) translateY(-6px)}}
+  /* 두 번 접은 종이 */
+  .sq{display:block;position:relative;width:min(40vw,150px);aspect-ratio:1/1.1;background:#fbf5e2;border:1.5px solid #bda779;border-radius:2px;
+    box-shadow:2px 2px 0 #eadfbd,3px 3px 0 #bda779,5px 5px 0 #eadfbd,6px 6px 0 #bda779,0 12px 16px rgba(60,40,20,.25)}
+  .sq::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(122,82,50,.18)}
+  .sq::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.55),rgba(190,160,110,.18))}
+
+  .veil{position:fixed;inset:0;z-index:30;display:grid;place-items:center;box-sizing:border-box;padding:16px;
+    background:rgba(18,10,6,.86);opacity:0;transition:opacity .4s ease;perspective:1800px;overflow:hidden}
+  .veil.on{opacity:1}
+  .fold{--pw:100px;--ph:140px;position:relative;width:calc(var(--pw)*2);height:calc(var(--ph)*2);transform-style:preserve-3d;
+    transform:scale(.8) translate(calc(var(--pw)*-.5),calc(var(--ph)*-.5));transition:transform 1.3s cubic-bezier(.3,.8,.3,1) .1s}
+  .veil.open .fold{transform:none}
+  .R{position:absolute;left:var(--pw);top:0;width:var(--pw);height:calc(var(--ph)*2);transform-style:preserve-3d}
+  .p{position:absolute;width:var(--pw);height:var(--ph);transform-style:preserve-3d}
+  .br,.bl{left:0;top:var(--ph)}
+  .tr,.tl{left:0;top:0;transform-origin:50% 100%;transition:transform .9s ease-in-out}
+  .tr{transform:translateZ(1px) rotateX(180deg)}
+  .tl{transform:translateZ(-1px) rotateX(180deg)}
+  .veil.open .tr,.veil.open .tl{transform:none}
+  .LG{position:absolute;left:calc(var(--pw)*-1);top:0;width:var(--pw);height:calc(var(--ph)*2);transform-origin:100% 50%;
+    transform-style:preserve-3d;transform:translateZ(2px) rotateY(180deg);transition:transform 1s ease-in-out .85s}
+  .veil.open .LG{transform:none}
+  .fr,.bk{position:absolute;inset:0;display:block;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+  .fr{background-repeat:no-repeat;background-color:#a58a62}
+  .fr::after{content:"";position:absolute;inset:0;border:0 solid #7a5232}
+  .tl .fr::after{border-width:4px 0 0 4px}.tr .fr::after{border-width:4px 4px 0 0}
+  .bl .fr::after{border-width:0 0 4px 4px}.br .fr::after{border-width:0 4px 4px 0}
+  .tl .fr::before{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(135deg,#fbf5e2,#eadfbd);box-shadow:inset 0 0 0 1.5px #bda779;opacity:1;transition:opacity .3s linear .9s}
+  .veil.open .tl .fr::before{opacity:0}
+  .bk{transform:rotateY(180deg);background:linear-gradient(135deg,#fbf5e2,#eadfbd);box-shadow:inset 0 0 0 1.5px #bda779}
+
+  .pouch{position:relative;width:210px;height:200px;padding:0;background:none;border:0;cursor:pointer;
+    transform-origin:50% 90%;-webkit-tap-highlight-color:transparent}
+  .pouch svg{display:block;width:100%;height:100%;overflow:visible}
+  .pouch:hover{filter:brightness(1.06)}
+  .pouch:focus-visible{outline:3px solid var(--blue);outline-offset:6px;border-radius:12px}
+  .pouch.shake{animation:shake .65s ease-in-out}
+  @keyframes shake{0%,100%{transform:rotate(0)}12%{transform:rotate(-13deg) translateY(-6px)}28%{transform:rotate(12deg)}44%{transform:rotate(-10deg) translateY(-4px)}60%{transform:rotate(8deg)}78%{transform:rotate(-4deg)}}
+  .pouch:disabled{cursor:default}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <svg class="band" width="100%" height="35" aria-hidden="true" focusable="false">
+    <defs>
+      <g id="fan">
+        <path d="M-18 10 A18 18 0 0 0 18 10 Z" fill="#2c5d8a"/>
+        <path d="M-14 10 A14 14 0 0 0 14 10 Z" fill="#f6efdf"/>
+        <path d="M-11 10 A11 11 0 0 0 11 10 Z" fill="#a63f30"/>
+        <path d="M-8 10 A8 8 0 0 0 8 10 Z" fill="#3b7a66"/>
+        <path d="M-5 10 A5 5 0 0 0 5 10 Z" fill="#f6efdf"/>
+        <path d="M-2.5 10 A2.5 2.5 0 0 0 2.5 10 Z" fill="#d9a93f"/>
+      </g>
+      <pattern id="dan" y="7" width="36" height="28" patternUnits="userSpaceOnUse">
+        <rect width="36" height="10" fill="#3b7a66"/>
+        <use href="#fan" x="0"/>
+        <use href="#fan" x="36"/>
+        <g transform="translate(18 10)">
+          <g fill="#e9a3ad" stroke="#f6efdf" stroke-width="0.7">
+            <ellipse cy="-5" rx="2.7" ry="4.8"/>
+            <ellipse cy="-5" rx="2.7" ry="4.8" transform="rotate(60)"/>
+            <ellipse cy="-5" rx="2.7" ry="4.8" transform="rotate(120)"/>
+            <ellipse cy="-5" rx="2.7" ry="4.8" transform="rotate(180)"/>
+            <ellipse cy="-5" rx="2.7" ry="4.8" transform="rotate(240)"/>
+            <ellipse cy="-5" rx="2.7" ry="4.8" transform="rotate(300)"/>
+          </g>
+          <circle r="2.6" fill="#f0c74a" stroke="#a63f30" stroke-width="0.8"/>
+        </g>
+      </pattern>
+    </defs>
+    <rect width="100%" height="2" fill="#c9a24b"/>
+    <rect y="2" width="100%" height="1" fill="#f6efdf"/>
+    <rect y="3" width="100%" height="3" fill="#a63f30"/>
+    <rect y="6" width="100%" height="1" fill="#f6efdf"/>
+    <rect y="7" width="100%" height="28" fill="url(#dan)"/>
+  </svg>
+  <header class="plaque"><h1>오늘의 운세</h1><span class="rib l"></span><span class="rib r"></span></header>
+  <main class="stage">
+    <div class="slot" id="slot">
+      <span class="ph" id="ph" aria-hidden="true">福</span>
+      <button class="note" id="note" type="button" aria-label="접힌 쪽지 펼치기"><span class="wob"><span class="sq"></span></span></button>
+    </div>
+    <button class="pouch" id="pouch" type="button" aria-label="복주머니 열기">
+      <svg viewBox="0 0 220 210" aria-hidden="true">
+        <defs><clipPath id="bodyclip"><path d="M110 58 C70 58 40 86 28 130 C18 168 28 194 64 200 C92 205 128 205 156 200 C192 194 202 168 192 130 C180 86 150 58 110 58Z"/></clipPath></defs>
+        <path d="M72 22 Q62 22 66 33 L82 64 L86 26Z" fill="#8a2433"/>
+        <path d="M148 22 Q158 22 154 33 L138 64 L134 26Z" fill="#8a2433"/>
+        <rect x="76" y="8" width="68" height="58" rx="9" fill="#d6384f"/>
+        <path d="M94 20 L96 54 M110 18 L110 54 M126 20 L124 54" stroke="#a82a3e" stroke-width="2" stroke-linecap="round" fill="none"/>
+        <path d="M110 58 C70 58 40 86 28 130 C18 168 28 194 64 200 C92 205 128 205 156 200 C192 194 202 168 192 130 C180 86 150 58 110 58Z" fill="#d6384f"/>
+        <g clip-path="url(#bodyclip)"><rect x="0" y="168" width="44" height="44" fill="#f6d57f"/><rect x="44" y="168" width="44" height="44" fill="#6fc3ee"/><rect x="88" y="168" width="44" height="44" fill="#72bf8a"/><rect x="132" y="168" width="44" height="44" fill="#e8a1c6"/><rect x="176" y="168" width="44" height="44" fill="#ea9a62"/></g>
+        <path d="M76 58 Q110 70 144 58 L148 68 Q110 82 72 68Z" fill="#f3d27a"/>
+        <g fill="none" stroke="#f3d27a" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M110 76 C92 58 70 66 82 80 C90 88 104 82 110 76"/>
+          <path d="M110 76 C128 58 150 66 138 80 C130 88 116 82 110 76"/>
+          <path d="M108 80 Q104 94 101 102"/><path d="M112 80 Q116 94 119 102"/>
+        </g>
+        <circle cx="100" cy="106" r="5" fill="#efb85a"/><circle cx="120" cy="106" r="5" fill="#efb85a"/>
+        <circle cx="110" cy="136" r="39" fill="#f9f5d0"/>
+        <path d="M110.0 102.0 A30 30 0 0 1 119.3 103.5" fill="none" stroke="#d6384f" stroke-width="3.6"/><path d="M121.5 104.3 A30 30 0 0 1 129.5 109.2" fill="none" stroke="#ee9a4a" stroke-width="3.6"/><path d="M131.2 110.8 A30 30 0 0 1 136.7 118.4" fill="none" stroke="#4a8fd0" stroke-width="3.6"/><path d="M137.7 120.5 A30 30 0 0 1 139.9 129.6" fill="none" stroke="#6fbf7f" stroke-width="3.6"/><path d="M140.0 132.0 A30 30 0 0 1 138.5 141.3" fill="none" stroke="#d6384f" stroke-width="3.6"/><path d="M137.7 143.5 A30 30 0 0 1 132.8 151.5" fill="none" stroke="#ee9a4a" stroke-width="3.6"/><path d="M131.2 153.2 A30 30 0 0 1 123.6 158.7" fill="none" stroke="#4a8fd0" stroke-width="3.6"/><path d="M121.5 159.7 A30 30 0 0 1 112.4 161.9" fill="none" stroke="#6fbf7f" stroke-width="3.6"/><path d="M110.0 162.0 A30 30 0 0 1 100.7 160.5" fill="none" stroke="#d6384f" stroke-width="3.6"/><path d="M98.5 159.7 A30 30 0 0 1 90.5 154.8" fill="none" stroke="#ee9a4a" stroke-width="3.6"/><path d="M88.8 153.2 A30 30 0 0 1 83.3 145.6" fill="none" stroke="#4a8fd0" stroke-width="3.6"/><path d="M82.3 143.5 A30 30 0 0 1 80.1 134.4" fill="none" stroke="#6fbf7f" stroke-width="3.6"/><path d="M80.0 132.0 A30 30 0 0 1 81.5 122.7" fill="none" stroke="#d6384f" stroke-width="3.6"/><path d="M82.3 120.5 A30 30 0 0 1 87.2 112.5" fill="none" stroke="#ee9a4a" stroke-width="3.6"/><path d="M88.8 110.8 A30 30 0 0 1 96.4 105.3" fill="none" stroke="#4a8fd0" stroke-width="3.6"/><path d="M98.5 104.3 A30 30 0 0 1 107.6 102.1" fill="none" stroke="#6fbf7f" stroke-width="3.6"/>
+        <text x="110" y="151" text-anchor="middle" font-size="42" font-weight="900" fill="#d6384f" font-family="Noto Sans KR,Malgun Gothic,Apple SD Gothic Neo,sans-serif">福</text>
+      </svg>
+    </button>
+  </main>
+  
+</div>
+<div class="veil" id="veil" hidden>
+  <div class="fold" id="fold">
+    <div class="R">
+      <div class="p br"><i class="fr"></i><i class="bk"></i></div>
+      <div class="p tr"><i class="fr"></i><i class="bk"></i></div>
+      <div class="LG">
+        <div class="p bl"><i class="fr"></i><i class="bk"></i></div>
+        <div class="p tl"><i class="fr"></i><i class="bk"></i></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var pouch=document.getElementById("pouch"),card=document.getElementById("card"),img=document.getElementById("img"),ph=document.getElementById("ph");
+  var pool=[],last=-1,busy=false;
+
+  // 폴더의 이미지 찾기: fortunes/1.png, 2.jpg ... 처음 없는 번호에서 멈춘다
+  var exts=["png","jpg","jpeg","webp","gif"];
+  function probe(src){return new Promise(function(ok){var i=new Image();i.onload=function(){ok(true)};i.onerror=function(){ok(false)};i.src=src;});}
+  async function scan(){
+    var found=[];
+    for(var n=1;n<=200;n++){
+      var hit=null;
+      for(var k=0;k<exts.length&&!hit;k++){var s=n+"."+exts[k];if(await probe(s))hit=s;}
+      if(!hit)break;found.push(hit);
+    }
+    return found;
+  }
+  pool=[];
+  var scanned=scan().then(function(f){pool=f;}).catch(function(){});
+
+  var note=document.getElementById("note"),veil=document.getElementById("veil"),vt=0;
+  function closeVeil(){
+    veil.classList.remove("open","on");clearTimeout(vt);
+    vt=setTimeout(function(){veil.hidden=true;},400);
+  }
+  async function draw(){
+    if(busy)return;busy=true;
+    note.classList.remove("on");closeVeil();
+    pouch.classList.remove("shake");void pouch.offsetWidth;pouch.classList.add("shake");
+    await scanned;
+    if(!pool.length){
+      setTimeout(function(){ph.textContent="운세 이미지가 아직 없어요";ph.style.fontSize="1rem";ph.hidden=false;busy=false;},640);
+      return;
+    }
+    var i=Math.floor(Math.random()*pool.length),p=pool[i];last=i;
+    var ready=false,timer=false;
+    function go(){
+      if(!(ready&&timer))return;
+      cur=p;ph.hidden=true;void note.offsetWidth;note.classList.add("on");busy=false;
+    }
+    var pre=new Image();pre.onload=function(){nat={w:pre.naturalWidth||3,h:pre.naturalHeight||4};ready=true;go();};pre.onerror=function(){ready=true;go();};pre.src=p;
+    setTimeout(function(){timer=true;go();},640);
+  }
+  function openNote(){
+    if(!note.classList.contains("on"))return;
+    var maxW=Math.min(window.innerWidth-40,600),maxH=window.innerHeight-60;
+    var k=Math.min(maxW/nat.w,maxH/nat.h,2);
+    var W=Math.max(2,Math.round(nat.w*k/2)*2),H=Math.max(2,Math.round(nat.h*k/2)*2),pw=W/2,ph=H/2;
+    var fold=document.getElementById("fold");
+    fold.style.setProperty("--pw",pw+"px");fold.style.setProperty("--ph",ph+"px");
+    var pos={tl:[0,0],tr:[-pw,0],bl:[0,-ph],br:[-pw,-ph]};
+    Object.keys(pos).forEach(function(c){
+      var f=fold.querySelector("."+c+" .fr");
+      f.style.backgroundImage='url("'+cur+'")';
+      f.style.backgroundSize=W+"px "+H+"px";
+      f.style.backgroundPosition=pos[c][0]+"px "+pos[c][1]+"px";
+    });
+    clearTimeout(vt);veil.hidden=false;void veil.offsetWidth;veil.classList.add("on");
+    setTimeout(function(){veil.classList.add("open");},550);
+  }
+  note.addEventListener("click",openNote);
+  veil.addEventListener("click",closeVeil);
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")closeVeil();});
+  pouch.addEventListener("click",draw);
+})();
+</script>
+</body>
+</html>
