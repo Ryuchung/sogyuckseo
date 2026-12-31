@@ -34,13 +34,32 @@
   .slot{width:100%;flex:1;min-height:250px;display:grid;place-items:center;
     border:1.5px dashed var(--line);border-radius:8px;background:rgba(246,239,223,.45)}
   .slot .ph{font-size:3.5rem;font-weight:900;color:var(--line);letter-spacing:0}
-  .card{display:none;box-sizing:border-box;max-width:100%;padding:8px;background:var(--panel);
+  .note{display:none;max-width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .note.on{display:block;animation:rise .75s cubic-bezier(.2,.9,.3,1.1)}
+  @keyframes rise{0%{opacity:0;transform:translateY(130px) scale(.3) rotate(-8deg)}55%{opacity:1}100%{opacity:1;transform:none}}
+  .note:focus-visible{outline:3px solid var(--blue);outline-offset:6px}
+  .wob{display:block}
+  .note.on:not(.open) .wob{animation:bob 1.8s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:rotate(-2.5deg) translateY(0)}50%{transform:rotate(2.5deg) translateY(-5px)}}
+  .sheet{position:relative;perspective:1000px;transform:scale(.55);transition:transform .9s cubic-bezier(.3,.8,.3,1)}
+  .note.open .sheet{transform:none}
+  .note.open{cursor:default}
+  .paper{margin:0;box-sizing:border-box;max-width:100%;padding:8px;background:var(--panel);
     border:3px solid var(--brown);border-radius:4px;box-shadow:inset 0 0 0 1px var(--gold),0 6px 16px rgba(60,40,20,.22)}
-  .card.on{display:block;animation:rise .7s cubic-bezier(.2,.9,.3,1.1)}
-  .card img{display:block;max-width:100%;max-height:min(46vh,340px);object-fit:contain}
-  @keyframes rise{0%{opacity:0;transform:translateY(120px) scale(.35) rotate(-6deg)}60%{opacity:1}100%{opacity:1;transform:none}}
+  .paper img{display:block;max-width:100%;max-height:min(46vh,340px);object-fit:contain}
+  .cover{position:absolute;top:0;bottom:0;width:50%;box-sizing:border-box;background-color:#e3d2a8;border:3px solid var(--brown);
+    transition:transform .9s cubic-bezier(.45,.05,.3,1),opacity .2s linear .75s;backface-visibility:visible}
+  .cover.l{left:0;transform-origin:0 50%;border-right-width:1px;border-radius:4px 0 0 4px;
+    background-image:linear-gradient(90deg,rgba(0,0,0,0) 60%,rgba(80,50,20,.22))}
+  .cover.r{right:0;transform-origin:100% 50%;border-left-width:1px;border-radius:0 4px 4px 0;
+    background-image:linear-gradient(270deg,rgba(0,0,0,0) 60%,rgba(80,50,20,.22))}
+  .cover.r::after{content:"福";position:absolute;left:-14px;top:50%;margin-top:-14px;width:28px;height:28px;border-radius:50%;
+    background:var(--red);color:#f6efdf;font-size:.9rem;font-weight:900;display:grid;place-items:center}
+  .note.open .cover.l{transform:rotateY(-95deg);opacity:0}
+  .note.open .cover.r{transform:rotateY(95deg);opacity:0}
+  .note.open .cover{pointer-events:none}
 
-  .pouch{position:relative;width:170px;height:187px;padding:0;background:none;border:0;cursor:pointer;
+  .pouch{position:relative;width:210px;height:200px;padding:0;background:none;border:0;cursor:pointer;
     transform-origin:50% 90%;-webkit-tap-highlight-color:transparent}
   .pouch svg{display:block;width:100%;height:100%;overflow:visible}
   .pouch:hover{filter:brightness(1.06)}
@@ -90,31 +109,35 @@
   <main class="stage">
     <div class="slot" id="slot">
       <span class="ph" id="ph" aria-hidden="true">福</span>
-      <figure class="card" id="card" style="margin:0"><img id="img" alt="뽑은 운세"></figure>
+      <div class="note" id="note" role="button" tabindex="0" aria-label="접힌 쪽지 펼치기">
+        <div class="wob"><div class="sheet">
+          <figure class="paper" id="card"><img id="img" alt="뽑은 운세"></figure>
+          <span class="cover l"></span><span class="cover r"></span>
+        </div></div>
+      </div>
     </div>
     <button class="pouch" id="pouch" type="button" aria-label="복주머니 열기">
-      <svg viewBox="0 0 200 220" aria-hidden="true">
-        <g stroke="#2a211b" stroke-opacity=".35" stroke-width="1.2" stroke-linejoin="round">
-          <!-- 매듭 아래 술 -->
-          <path d="M92 196 L88 216 M100 196 L100 218 M108 196 L112 216" stroke="#a63f30" stroke-width="3.2" stroke-opacity="1" stroke-linecap="round"/>
-          <path d="M84 206 L82 218 M116 206 L118 218" stroke="#d9a93f" stroke-width="3" stroke-opacity="1" stroke-linecap="round"/>
-          <!-- 주머니 몸통 -->
-          <path d="M52 62 C20 96 6 138 22 170 C36 196 74 204 100 204 C126 204 164 196 178 170 C194 138 180 96 148 62 Z" fill="#a63f30"/>
-          <path d="M80 70 C62 110 62 160 78 200 M100 68 C98 116 98 164 100 204 M120 70 C138 110 138 160 122 200" fill="none" stroke="#6f2619" stroke-opacity=".5" stroke-width="2"/>
-          <path d="M34 120 C46 100 60 92 76 88" fill="none" stroke="#e08a72" stroke-opacity=".6" stroke-width="5" stroke-linecap="round"/>
-          <!-- 금 테두리 띠 -->
-          <path d="M38 168 C62 182 138 182 162 168" fill="none" stroke="#d9a93f" stroke-opacity="1" stroke-width="5" stroke-linecap="round"/>
-          <!-- 목 주름 -->
-          <path d="M48 66 C46 48 58 34 74 30 L126 30 C142 34 154 48 152 66 C130 74 70 74 48 66 Z" fill="#2c5d8a"/>
-          <path d="M60 40 C66 52 66 62 62 70 M80 34 C84 48 84 62 82 72 M100 32 L100 73 M120 34 C116 48 116 62 118 72 M140 40 C134 52 134 62 138 70" fill="none" stroke="#f6efdf" stroke-opacity=".55" stroke-width="1.6"/>
-          <!-- 끈과 매듭 -->
-          <path d="M70 30 C60 6 76 -6 100 8 C124 -6 140 6 130 30" fill="none" stroke="#d9a93f" stroke-opacity="1" stroke-width="5" stroke-linecap="round"/>
-          <circle cx="100" cy="76" r="9" fill="#d9a93f"/>
-          <!-- 복 도장 -->
-          <circle cx="100" cy="128" r="30" fill="#f6efdf" stroke="#d9a93f" stroke-opacity="1" stroke-width="3"/>
-          <circle cx="100" cy="128" r="24" fill="none" stroke="#a63f30" stroke-opacity=".6" stroke-width="1"/>
-          <text x="100" y="140" text-anchor="middle" font-size="34" font-weight="900" fill="#a63f30" stroke="none" font-family="Noto Sans KR,Malgun Gothic,sans-serif">福</text>
+      <svg viewBox="0 0 220 210" aria-hidden="true">
+        <defs><clipPath id="bodyclip"><path id="bodyp" d="M110 50 C70 52 40 90 24 130 C12 160 22 192 60 198 C90 203 130 203 160 198 C198 192 208 160 196 130 C180 90 150 52 110 50Z"/></clipPath></defs>
+        <!-- 뒤쪽 두 귀 -->
+        <path d="M70 66 L60 18 Q59 10 67 9 L99 7 Q106 7 106 14 L108 66Z" fill="#ec5a43"/>
+        <path d="M150 66 L160 18 Q161 10 153 9 L121 7 Q114 7 114 14 L112 66Z" fill="#e24a34"/>
+        <!-- 몸통 -->
+        <path d="M110 50 C70 52 40 90 24 130 C12 160 22 192 60 198 C90 203 130 203 160 198 C198 192 208 160 196 130 C180 90 150 52 110 50Z" fill="#ff6a4d"/>
+        <g clip-path="url(#bodyclip)">
+          <path d="M0 176 C60 164 160 164 220 176 L220 210 L0 210Z" fill="#ffb1a5"/>
+          <path d="M44 120 C54 98 70 84 90 76" fill="none" stroke="#ff8f78" stroke-width="7" stroke-linecap="round" opacity=".7"/>
         </g>
+        <!-- 목 끈 -->
+        <path d="M54 68 Q110 86 166 68" fill="none" stroke="#b5392a" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M110 70 C92 46 70 50 80 62 C86 70 102 70 110 70Z M110 70 C128 46 150 50 140 62 C134 70 118 70 110 70Z" fill="none" stroke="#b5392a" stroke-width="4.5" stroke-linejoin="round"/>
+        <circle cx="110" cy="70" r="5.5" fill="#b5392a"/>
+        <path d="M107 74 Q100 84 98 94 M113 74 Q122 84 124 94" fill="none" stroke="#b5392a" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="98" cy="99" r="7" fill="#2b3a67"/><circle cx="124" cy="99" r="7" fill="#2b3a67"/>
+        <!-- 복 도장 -->
+        <circle cx="110" cy="136" r="44" fill="#fff"/>
+        <path d="M110.0 90.0 A38 38 0 0 1 125.5 93.3" fill="none" stroke="#7fd16b" stroke-width="7" stroke-linecap="butt"/><path d="M129.0 95.1 A38 38 0 0 1 140.7 105.7" fill="none" stroke="#f8d75c" stroke-width="7" stroke-linecap="butt"/><path d="M142.9 109.0 A38 38 0 0 1 147.8 124.0" fill="none" stroke="#8fd4f3" stroke-width="7" stroke-linecap="butt"/><path d="M148.0 128.0 A38 38 0 0 1 144.7 143.5" fill="none" stroke="#f5a7a1" stroke-width="7" stroke-linecap="butt"/><path d="M142.9 147.0 A38 38 0 0 1 132.3 158.7" fill="none" stroke="#7fd16b" stroke-width="7" stroke-linecap="butt"/><path d="M129.0 160.9 A38 38 0 0 1 114.0 165.8" fill="none" stroke="#f8d75c" stroke-width="7" stroke-linecap="butt"/><path d="M110.0 166.0 A38 38 0 0 1 94.5 162.7" fill="none" stroke="#8fd4f3" stroke-width="7" stroke-linecap="butt"/><path d="M91.0 160.9 A38 38 0 0 1 79.3 150.3" fill="none" stroke="#f5a7a1" stroke-width="7" stroke-linecap="butt"/><path d="M77.1 147.0 A38 38 0 0 1 72.2 132.0" fill="none" stroke="#7fd16b" stroke-width="7" stroke-linecap="butt"/><path d="M72.0 128.0 A38 38 0 0 1 75.3 112.5" fill="none" stroke="#f8d75c" stroke-width="7" stroke-linecap="butt"/><path d="M77.1 109.0 A38 38 0 0 1 87.7 97.3" fill="none" stroke="#8fd4f3" stroke-width="7" stroke-linecap="butt"/><path d="M91.0 95.1 A38 38 0 0 1 106.0 90.2" fill="none" stroke="#f5a7a1" stroke-width="7" stroke-linecap="butt"/>
+        <text x="110" y="156" text-anchor="middle" font-size="54" font-weight="900" fill="#e0401f" font-family="Noto Sans KR,Malgun Gothic,Apple SD Gothic Neo,sans-serif">福</text>
       </svg>
     </button>
   </main>
@@ -156,17 +179,24 @@
   pool=samples;
   scan().then(function(f){if(f.length)pool=f;}).catch(function(){});
 
+  var note=document.getElementById("note");
   function draw(){
     if(busy)return;busy=true;
-    card.classList.remove("on");
+    note.classList.remove("on","open");
     pouch.classList.remove("shake");void pouch.offsetWidth;pouch.classList.add("shake");
-    setTimeout(function(){
-      var i=Math.floor(Math.random()*pool.length);
-      last=i;img.src=pool[i];ph.hidden=true;
-      void card.offsetWidth;card.classList.add("on");
-      busy=false;
-    },640);
+    var p=pool,i=Math.floor(Math.random()*p.length);last=i;
+    var pre=new Image(),ready=false,timer=false;
+    function go(){
+      if(!(ready&&timer))return;
+      img.src=p[i];ph.hidden=true;void note.offsetWidth;note.classList.add("on");busy=false;
+    }
+    pre.onload=pre.onerror=function(){ready=true;go();};
+    pre.src=p[i];
+    setTimeout(function(){timer=true;go();},640);
   }
+  function openNote(){if(note.classList.contains("on")&&!note.classList.contains("open"))note.classList.add("open");}
+  note.addEventListener("click",openNote);
+  note.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();openNote();}});
   pouch.addEventListener("click",draw);
 })();
 </script>
